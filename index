@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WordNest – Learn English Words</title>
+<meta name="claude:search" content="WordNest is an English vocabulary trainer. Type the words you want to learn and AI builds flashcards with definitions, fill-in-the-gap sentences and a quick quiz game. Progress and a study timer are saved. Soft blue, orange and white design, similar to Quizlet or Anki.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f8ff;--card:#fff;--ink:#1f2a44;--mute:#6b7a99;--blue:#5b9bf0;--blue2:#dcebff;--or:#ff9a4d;--or2:#fff0e3;--ok:#3cb97a;--bad:#e5564f;--line:#e3ebf8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121a2b;--card:#1b2640;--ink:#eef3ff;--mute:#9aa9c7;--blue2:#243b63;--or2:#40291a;--line:#2b3a5c}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:10px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--blue);z-index:10}
+.logo{font-weight:800;font-size:20px}.logo b{color:#ffd9b8}
+.timer{background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.timer i{width:10px;height:10px;border-radius:50%;background:#c3cde0}.timer.on i{background:var(--or);animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+nav{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;max-width:760px;margin:auto}
+nav button{border:0;background:var(--blue2);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+nav button.a{background:var(--or);color:#fff}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 4px 14px rgba(91,155,240,.1)}
+h2{margin:0 0 10px}p.m{color:var(--mute);margin:4px 0 12px}
+input,select{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus{outline:0;border-color:var(--blue)}
+.btn{border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer;background:var(--blue);color:#fff}
+.btn.o{background:var(--or)}.btn.g{background:var(--blue2);color:var(--ink)}.btn:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--or2);border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:24px;color:var(--or)}
+.fc{perspective:900px;cursor:pointer;height:230px;margin-bottom:12px}
+.fi{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}.fc.f .fi{transform:rotateY(180deg)}
+.fs{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:20px}
+.fs.fr{background:linear-gradient(135deg,var(--blue),#8bbcf7);color:#fff;font-size:34px;font-weight:800}
+.fs.bk{background:var(--or2);transform:rotateY(180deg);border:2px solid var(--or)}
+.bar{height:10px;background:var(--blue2);border-radius:9px;overflow:hidden}.bar div{height:100%;background:var(--or);transition:width .3s}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;background:var(--blue2);color:var(--ink)}
+.opt.ok{background:var(--ok);color:#fff}.opt.bad{background:var(--bad);color:#fff}
+.sent{font-size:20px;line-height:1.8}.sent input{display:inline-block;width:150px;text-align:center;font-weight:800;padding:4px 8px}
+.msg{min-height:26px;font-weight:700;margin-top:8px}.good{color:var(--ok)}.err{color:var(--bad)}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li small{color:var(--mute);display:block}.tag{background:var(--or2);color:var(--or);border-radius:8px;padding:2px 8px;font-weight:700;font-size:13px;height:fit-content;white-space:nowrap}
+.tag.k{background:#dff5ea;color:var(--ok)}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px}
+@media(max-width:520px){.row{grid-template-columns:1fr}.sent input{width:110px}}
+</style>
+</head>
+<body>
+<header><div class="logo">Word<b>Nest</b></div><div class="timer" id="tm"><i></i><span id="tt">00:00</span></div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="wordnest-v1";
+let S={words:[],secs:0,best:0};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+let mode="add",sess=0,sample=null,busy=false,note="";
+const PRACTICE=["flash","gap","game"];
+const tabs=[["add","＋ Add words"],["lib","My words"],["flash","Flashcards"],["gap","Fill the gaps"],["game","Quiz game"]];
+setInterval(()=>{const on=PRACTICE.includes(mode)&&!document.hidden;$("#tm").classList.toggle("on",on);if(on){sess++;S.secs++;if(sess%5==0)save()}$("#tt").textContent=fmt(sess)},1000);
+(async()=>{try{sample=await claude.use("sample")}catch(e){sample=null}})();
+function go(m){mode=m;st={};render()}
+let st={};
+function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${mode==t[0]?"a":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("")}
+function render(){nav();({add:vAdd,lib:vLib,flash:vFlash,gap:vGap,game:vGame})[mode]()}
+const empty=()=>{$("#app").innerHTML=`<div class="card"><h2>No words yet</h2><p class="m">Add a few words first and I’ll build your practice cards.</p><button class="btn o" onclick="go('add')">Add words</button></div>`};
+
+/* ADD */
+function vAdd(){
+ const n=st.n||5,known=S.words.filter(w=>w.k).length;
+ $("#app").innerHTML=`<div class="card"><h2>Welcome back 👋</h2><div class="stats"><div class="stat"><b>${S.words.length}</b>words</div><div class="stat"><b>${known}</b>mastered</div><div class="stat"><b>${Math.round(S.secs/60)}</b>min studied</div></div></div>
+ <div class="card"><h2>What do you want to learn?</h2><p class="m">Choose how many words, type them, and AI will write definitions and practice sentences.</p>
+ <label>How many words?</label><select id="n" onchange="st.n=+this.value;vAdd()">${[1,2,3,4,5,6,8,10,12,15,20].map(x=>`<option ${x==n?"selected":""}>${x}</option>`).join("")}</select><br><br>
+ ${Array.from({length:n},(_,i)=>`<div class="row"><input class="wi" placeholder="Word ${i+1}" value="${esc((st.v||[])[i]||"")}"><input class="di" placeholder="Your own definition (optional)"></div>`).join("")}
+ <div class="acts"><button class="btn o" id="go" onclick="gen()">✨ Build my cards</button></div><div class="msg" id="msg">${note}</div></div>`;
+ document.querySelectorAll(".wi").forEach((e,i)=>e.oninput=()=>{(st.v=st.v||[])[i]=e.value});
+}
+async function gen(){
+ if(busy)return;
+ const rows=[...document.querySelectorAll(".row")].map(r=>({w:r.children[0].value.trim(),d:r.children[1].value.trim()})).filter(r=>r.w);
+ const seen=new Set(S.words.map(w=>w.w.toLowerCase())),list=rows.filter((r,i)=>!seen.has(r.w.toLowerCase())&&rows.findIndex(q=>q.w.toLowerCase()==r.w.toLowerCase())==i);
+ const msg=$("#msg");
+ if(!list.length){msg.className="msg err";msg.textContent="Type at least one new word.";return}
+ busy=true;$("#go").disabled=true;msg.className="msg";msg.textContent="Asking AI to build your cards…";
+ let out=[];
+ try{
+  if(!sample)sample=await claude.use("sample");
+  if(!sample)throw 0;
+  const r=await sample.json(`You are an English teacher. For each word below write a short learner-friendly definition (B1–B2 level) and 2 natural example sentences, each containing the word exactly as written. Return ONLY a JSON array like [{"word":"...","definition":"...","sentences":["...","..."]}]. Words: ${JSON.stringify(list.map(x=>x.w))}`);
+  out=Array.isArray(r)?r:(r.words||[]);
+ }catch(e){out=[]}
+ let ai=0;
+ list.forEach(x=>{
+  const m=out.find(o=>o&&String(o.word).toLowerCase()==x.w.toLowerCase());
+  if(m)ai++;
+  S.words.push({w:x.w,d:x.d||(m&&m.definition)||"(no definition yet)",s:(m&&Array.isArray(m.sentences)?m.sentences.map(String):[]),ok:0,bad:0,k:false});
+ });
+ save();busy=false;st={};
+ note=ai?`<span class="good">Done! ${ai} word(s) built with AI. Try the flashcards.</span>`:`<span class="err">AI isn’t available here, so I saved your words with your own definitions.</span>`;
+ mode="lib";render();$("#app").insertAdjacentHTML("afterbegin",`<div class="msg">${note}</div>`);note="";
+}
+
+/* LIBRARY */
+function vLib(){
+ if(!S.words.length)return empty();
+ $("#app").innerHTML=`<div class="card"><h2>My words (${S.words.length})</h2>${S.words.map((w,i)=>`<div class="li"><div><b>${esc(w.w)}</b><small>${esc(w.d)}</small></div><div style="display:flex;gap:6px;align-items:center"><span class="tag ${w.k?"k":""}">${w.k?"mastered":w.ok+" ✓"}</span><button class="x" title="Delete" onclick="del(${i})">✕</button></div></div>`).join("")}<div class="acts"><button class="btn g" onclick="resetP()">Reset progress</button></div></div>`;
+}
+function del(i){S.words.splice(i,1);save();vLib()}
+function resetP(){S.words.forEach(w=>{w.ok=0;w.bad=0;w.k=false});save();vLib()}
+function mark(w,good){if(good){w.ok++;if(w.ok>=3)w.k=true}else{w.bad++;w.k=false;w.ok=Math.max(0,w.ok-1)}save()}
+
+/* FLASHCARDS */
+function vFlash(){
+ if(!S.words.length)return empty();
+ if(!st.q){st.q=shuffle(S.words);st.i=0;st.f=false}
+ if(st.i>=st.q.length){$("#app").innerHTML=`<div class="card" style="text-align:center"><h2>🎉 Deck finished!</h2><p class="m">${S.words.filter(w=>w.k).length} of ${S.words.length} words mastered.</p><button class="btn o" onclick="go('flash')">Go again</button></div>`;return}
+ const w=st.q[st.i];
+ $("#app").innerHTML=`<div class="bar"><div style="width:${st.i/st.q.length*100}%"></div></div><p class="m">Card ${st.i+1} of ${st.q.length} · tap the card to flip</p>
+ <div class="fc ${st.f?"f":""}" onclick="st.f=!st.f;this.classList.toggle('f')"><div class="fi"><div class="fs fr">${esc(w.w)}</div><div class="fs bk"><div>${esc(w.d)}</div>${w.s[0]?`<p class="m"><i>“${esc(w.s[0])}”</i></p>`:""}</div></div></div>
+ <div class="acts"><button class="btn g" onclick="fAns(0)">Still learning</button><button class="btn o" onclick="fAns(1)">Got it ✓</button></div>`;
+}
+function fAns(g){mark(st.q[st.i],g);st.i++;st.f=false;vFlash()}
+
+/* GAPS */
+function gaps(){
+ const o=[];
+ S.words.forEach(w=>{const re=new RegExp("\\b"+w.w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+  w.s.forEach(s=>{if(re.test(s))o.push({w,t:s.replace(re,"____")})})});
+ return o;
+}
+function vGap(){
+ if(!S.words.length)return empty();
+ if(!st.q){st.q=shuffle(gaps());st.i=0;st.sc=0;st.done=false}
+ if(!st.q.length){$("#app").innerHTML=`<div class="card"><h2>No sentences yet</h2><p class="m">Sentences come from AI when you build cards. Add some words with AI available.</p><button class="btn o" onclick="go('add')">Add words</button></div>`;return}
+ if(st.i>=st.q.length){$("#app").innerHTML=`<div class="card" style="text-align:center"><h2>Nice work! ⭐</h2><p class="m">You got ${st.sc} of ${st.q.length} right.</p><button class="btn o" onclick="go('gap')">Play again</button></div>`;return}
+ const q=st.q[st.i],parts=q.t.split("____");
+ $("#app").innerHTML=`<div class="bar"><div style="width:${st.i/st.q.length*100}%"></div></div>
+ <div class="card"><p class="m">Fill the gap · Hint: ${esc(q.w.d)} (starts with “${esc(q.w.w[0])}”)</p>
+ <div class="sent">${esc(parts[0])}<input id="ga" autocomplete="off" autocapitalize="off">${esc(parts.slice(1).join("____"))}</div>
+ <div class="msg" id="gm"></div><div class="acts"><button class="btn o" id="gb" onclick="gChk()">Check</button></div></div>`;
+ const a=$("#ga");a.focus();a.onkeydown=e=>{if(e.key=="Enter")$("#gb").click()};
+}
+function gChk(){
+ const q=st.q[st.i],a=$("#ga"),m=$("#gm"),b=$("#gb");
+ if(st.d){st.d=false;st.i++;return vGap()}
+ const ok=a.value.trim().toLowerCase()==q.w.w.toLowerCase();
+ mark(q.w,ok);if(ok)st.sc++;
+ m.className="msg "+(ok?"good":"err");m.textContent=ok?"Correct! 🎉":"Not quite. The answer is “"+q.w.w+"”.";
+ a.disabled=true;st.d=true;b.textContent="Next →";
+}
+
+/* GAME */
+function vGame(){
+ if(S.words.length<4)return $("#app").innerHTML=`<div class="card"><h2>Need 4+ words</h2><p class="m">The quiz game needs at least four words in your list.</p><button class="btn o" onclick="go('add')">Add words</button></div>`;
+ if(!st.g){st.g={q:shuffle(S.words),i:0,pts:0,streak:0,lives:3}}
+ const g=st.g;
+ if(g.lives<=0||g.i>=g.q.length){
+  const nb=g.pts>S.best;if(nb){S.best=g.pts;save()}
+  $("#app").innerHTML=`<div class="card" style="text-align:center"><h2>${g.lives<=0?"Game over":"You finished!"} 🏁</h2><p class="m">Score: <b>${g.pts}</b> · Best: <b>${S.best}</b>${nb?" 🏆 New record!":""}</p><button class="btn o" onclick="go('game')">Play again</button></div>`;return}
+ const w=g.q[g.i],opts=shuffle([w,...shuffle(S.words.filter(x=>x!==w)).slice(0,3)]);
+ $("#app").innerHTML=`<div class="stats" style="margin-bottom:12px"><div class="stat"><b>${g.pts}</b>points</div><div class="stat"><b>${"❤️".repeat(g.lives)}</b>lives</div><div class="stat"><b>🔥 ${g.streak}</b>streak</div></div>
+ <div class="card"><p class="m">Which word matches this meaning?</p><h2>${esc(w.d)}</h2>
+ ${opts.map((o,i)=>`<button class="btn opt" data-i="${i}">${esc(o.w)}</button>`).join("")}</div>`;
+ document.querySelectorAll(".opt").forEach((b,i)=>b.onclick=()=>{
+  const ok=opts[i]===w;mark(w,ok);
+  document.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(opts[j]===w)x.classList.add("ok")});
+  if(ok){g.streak++;g.pts+=10+Math.min(g.streak,5)*2}else{b.classList.add("bad");g.streak=0;g.lives--}
+  setTimeout(()=>{g.i++;vGame()},ok?600:1200)});
+}
+render();
+</script>
+</body>
+</html>
